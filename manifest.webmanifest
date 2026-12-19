@@ -1,0 +1,37 @@
+{
+  "name": "あざらしフレンズ",
+  "short_name": "あざフレ",
+  "description": "川を流れるアザラシを捕まえて、図鑑を完成させよう。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "theme_color": "#c9edf5",
+  "background_color": "#c9edf5",
+  "icons": [
+    {
+      "src": "./icons/seal-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/seal-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/seal-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icons/seal-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

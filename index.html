@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#c9edf5">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="あざフレ">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/seal-icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/seal-icon-180.png">
+  <title>あざらしフレンズ</title>
+  <style>
+    :root{--ink:#183749;--navy:#287b92;--pink:#f28cad}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;color:var(--ink);background:linear-gradient(180deg,#c9edf5,#e9f7ef 70%,#d1eee4)}
+    button{font:inherit}
+    .game{max-width:1280px;min-height:100vh;margin:auto;padding:18px 24px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 auto 14px;max-width:1160px}
+    h1{margin:0;font-size:clamp(22px,4vw,36px)}
+    .stats{display:flex;gap:8px}.pill{border-radius:999px;background:#fff;padding:9px 14px;font-weight:900;box-shadow:0 3px 0 #c6e1de}
+    .layout{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;align-items:stretch;max-width:1160px;margin:auto}
+    .scene{position:relative;height:clamp(390px,calc(100vh - 150px),560px);min-height:390px;overflow:hidden;border:5px solid #fff;border-radius:28px;background:linear-gradient(#b8e4ed 0 44%,#dff1df 44% 51%,#59b8c2 51% 100%);box-shadow:0 16px 30px #367b6e24;touch-action:manipulation}
+    .scene.winter-event{background:linear-gradient(#c9e2ed 0 44%,#e9f2ee 44% 51%,#70bac8 51% 100%)}
+    .scene.winter-event:before{content:"";position:absolute;z-index:1;inset:-10% 0;pointer-events:none;opacity:.72;background-image:radial-gradient(circle,#fff 0 1.5px,transparent 2.5px),radial-gradient(circle,#fff 0 2px,transparent 3px),radial-gradient(circle,#fff 0 1px,transparent 2px);background-size:95px 110px,150px 180px,210px 200px;animation:snowfall 12s linear infinite}
+    @keyframes snowfall{to{background-position:95px 240px,-150px 360px,210px 220px}}
+    .sun{position:absolute;top:9%;right:12%;width:60px;height:60px;border-radius:50%;background:#fff0b0;box-shadow:0 0 28px #fff}
+    .mountains{position:absolute;left:-3%;right:-3%;top:20%;height:30%;background:#a2cfca;clip-path:polygon(0 100%,0 65%,12% 25%,23% 70%,37% 10%,50% 72%,64% 30%,78% 72%,90% 20%,100% 60%,100% 100%);opacity:.76}
+    .winter-event .mountains{background:linear-gradient(#f8fdff 0 20%,#acc8d1 21% 100%)}
+    .winter-event .bank{background:linear-gradient(#fff 0 24%,#d9e8ed 25%,#c2d5d8)}
+    .winter-event .water{background:repeating-linear-gradient(175deg,#ffffff38 0 7px,transparent 8px 40px),linear-gradient(#75c3ce,#3d9bb0)}
+    .season-label{position:absolute;z-index:2;top:66px;left:16px;padding:7px 11px;border:1px solid #ffffffcf;border-radius:999px;background:#f8fdffe8;color:#4d7f91;font-size:12px;font-weight:900;box-shadow:0 3px 10px #315d5730}
+    .season-label[hidden]{display:none}
+    .water{position:absolute;left:0;right:0;bottom:0;height:49%;background:repeating-linear-gradient(175deg,#ffffff26 0 7px,transparent 8px 40px),linear-gradient(#69c7c7,#3699ac)}
+    .water:before{content:"";position:absolute;left:0;right:0;top:0;height:9px;background:#d9eee0}
+    .water:after{content:"";position:absolute;inset:30% -10%;background:repeating-linear-gradient(178deg,transparent 0 50px,#ffffff20 51px 54px,transparent 55px 110px);animation:current 6s linear infinite}
+    @keyframes current{to{transform:translateX(65px)}}
+    .bank{position:absolute;left:0;right:0;bottom:47%;height:8%;background:linear-gradient(#d9e8c9,#abc99f);clip-path:polygon(0 30%,12% 0,26% 48%,42% 15%,60% 55%,78% 8%,100% 43%,100% 100%,0 100%)}
+    .bridge{position:absolute;z-index:2;left:0;top:39%;width:29%;height:18%;filter:drop-shadow(0 5px 3px #315d5740)}
+    .bridge-right{left:auto;right:0;transform:scaleX(-1)}
+    .bridge-deck{position:absolute;left:0;right:0;top:36%;height:15%;border-top:5px solid #6f5743;border-bottom:5px solid #6f5743;background:repeating-linear-gradient(90deg,#bd9770 0 24px,#aa805d 25px 28px)}
+    .bridge-arch{position:absolute;left:10%;right:8%;top:42%;height:58%;border:8px solid #795d47;border-bottom:0;border-radius:70% 70% 0 0}
+    .bridge-rail{position:absolute;left:0;right:0;top:0;height:37%;border-bottom:5px solid #795d47;background:repeating-linear-gradient(90deg,transparent 0 24px,#795d47 25px 30px)}
+    .game-tip{position:absolute;z-index:2;top:18px;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;padding:9px 16px;border:1px solid #ffffffb0;border-radius:999px;background:#ffffffdc;color:var(--navy);font-size:13px;font-weight:900;text-align:center;box-shadow:0 3px 12px #245a5620}
+    .seal-layer{position:absolute;inset:0;z-index:3}
+    .seal{position:absolute;width:68px;height:52px;border:0;padding:0;background:transparent;cursor:pointer;transform:translate(-50%,-50%);filter:drop-shadow(0 5px 4px #205c6438);transition:filter .15s}
+    .seal:hover{filter:drop-shadow(0 7px 6px #205c6466) brightness(1.05)}
+    .seal:focus-visible{outline:3px solid #fff;outline-offset:2px;border-radius:50%}
+    .seal-art{position:absolute;left:50%;top:50%;display:block;width:136px;height:104px;margin:-52px 0 0 -68px;transform:scale(.48);transform-origin:center;animation:bob 1.8s ease-in-out infinite alternate}
+    @keyframes bob{to{transform:scale(.48) translateY(-4px) rotate(1deg)}}
+    .body{position:absolute;left:27px;bottom:4px;width:83px;height:61px;border-radius:55% 52% 48% 48%;background:#b6b9b1}
+    .head{position:absolute;left:38px;bottom:44px;width:61px;height:49px;border-radius:48% 48% 44% 44%;background:#c9cbc3;border:2px solid #aeb8b3}
+    .eye{position:absolute;top:20px;width:6px;height:8px;border-radius:50%;background:var(--ink)}.eye.l{left:15px}.eye.r{right:15px}
+    .nose{position:absolute;left:25px;top:31px;width:10px;height:7px;border-radius:50%;background:#3e6177}
+    .whiskers:before,.whiskers:after{content:"";position:absolute;top:35px;width:26px;height:8px;border-top:1.5px solid #7ba8b4}.whiskers:before{left:-17px;transform:rotate(8deg)}.whiskers:after{right:-17px;transform:rotate(-8deg)}
+    .flipper{position:absolute;bottom:4px;width:37px;height:18px;border-radius:60% 20% 60% 30%;background:#969f9b}.flipper.l{left:16px;transform:rotate(18deg)}.flipper.r{right:16px;transform:rotate(-18deg) scaleX(-1)}
+    .harbor .body{background:radial-gradient(circle,#64716d 0 2px,transparent 2.5px) 8px 9px/17px 14px,#c3c6bd}
+    .ringed .body{background:radial-gradient(ellipse,transparent 35%,#526761 39% 45%,transparent 49%) 4px 5px/21px 19px,#c5c8bf}
+    .ribbon .body{background:repeating-linear-gradient(90deg,#303e40 0 11px,#f2efe4 12px 23px,#303e40 24px 29px,#f2efe4 30px 39px)}
+    .harp .body{background:radial-gradient(ellipse at 50% 45%,#34454a 0 21%,transparent 23%),#d3d5ca}
+    .gray .body,.gray .head{background:#858e8b}.bearded .body,.bearded .head{background:#766d62}
+    .hooded .head:before{content:"";position:absolute;left:20px;top:-11px;width:23px;height:17px;border-radius:50% 50% 30% 30%;background:#907a72}
+    .santa-hat{position:absolute;z-index:3;left:9px;top:-28px;width:44px;height:36px;pointer-events:none}
+    .santa-hat:before{content:"";position:absolute;left:6px;top:0;width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-bottom:30px solid #d94d4d;transform:rotate(12deg)}
+    .hat-brim{position:absolute;left:0;bottom:3px;width:44px;height:8px;border-radius:9px;background:#fffdf6}
+    .hat-pom{position:absolute;right:3px;top:-2px;width:12px;height:12px;border-radius:50%;background:#fffdf6;box-shadow:0 1px 2px #8eaaaa}
+    .baikal .body,.baikal .head{background:#d9dfd6}
+    .crabeater .body{background:radial-gradient(circle,#626e6b 0 1.5px,transparent 2px) 3px 4px/12px 10px,#d1d2c7}
+    .weddell .body{background:radial-gradient(circle,#58635d 0 2px,transparent 2.5px) 2px 6px/13px 13px,#b6b9af}
+    .leopard .body{background:radial-gradient(circle,#333e40 0 2px,transparent 2.5px) 5px 5px/15px 13px,#858f88}
+    .elephant .head:after{content:"";position:absolute;left:25px;top:33px;width:13px;height:18px;border-radius:0 0 60% 60%;background:#a79c8c}
+    .northern-elephant .head:after{content:"";position:absolute;left:23px;top:32px;width:16px;height:21px;border-radius:0 0 65% 65%;background:#a79c8c}
+    .caspian .body,.caspian .head{background:#b4c6bf}
+    .ross .body,.ross .head{background:#778985}
+    .med-monk .body,.med-monk .head{background:#978477}
+    .monk .body,.monk .head{background:#8c7968}
+    .rare-mark{position:absolute;right:4px;top:1px;color:#fff4b7;font-size:16px;text-shadow:0 1px 3px #8f6c2d}
+    .capture-pop{position:absolute;z-index:4;pointer-events:none;color:#fff;font-size:16px;font-weight:1000;text-shadow:0 2px 4px #286d88;animation:pop .7s ease-out forwards}
+    @keyframes pop{to{transform:translateY(-34px) scale(1.15);opacity:0}}
+    .gift-burst{position:absolute;z-index:5;pointer-events:none;font-size:34px;filter:drop-shadow(0 3px 4px #73563870);animation:gift-burst 1.1s cubic-bezier(.2,.8,.25,1) forwards}
+    @keyframes gift-burst{0%{transform:translate(-50%,-40%) scale(.35) rotate(-18deg);opacity:0}20%{transform:translate(-50%,-55%) scale(1.12) rotate(8deg);opacity:1}72%{transform:translate(-50%,-135%) scale(1) rotate(-7deg);opacity:1}100%{transform:translate(-50%,-180%) scale(.72) rotate(12deg);opacity:0}}
+    .winter-note{margin:10px 0 0;color:#4d7f91;font-size:11px;font-weight:800;line-height:1.55}
+    .bubble{position:absolute;width:14px;height:14px;border:2px solid #fff;border-radius:50%;animation:rise 2.4s linear forwards}@keyframes rise{to{transform:translateY(-160px) scale(1.8);opacity:0}}
+    .shop-buy{width:100%;margin-top:10px;border:0;border-radius:12px;background:var(--navy);color:#fff;padding:10px;font-size:13px;font-weight:900;cursor:pointer}.shop-buy:disabled{background:#a9c2c3;cursor:not-allowed}
+    .panel{display:grid;grid-template-columns:76px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:12px;align-items:start;height:clamp(390px,calc(100vh - 150px),560px);min-height:0;overflow:hidden;border:4px solid #fff;border-radius:24px;background:#fffffff0;box-shadow:0 12px 24px #367b6e20;padding:14px}
+    .menu-rail{grid-column:1;grid-row:1/span 2;position:sticky;top:10px}
+    .menu-label{display:block;margin:4px 0 10px;color:#8aa2a2;font-size:10px;font-weight:900;letter-spacing:.14em;text-align:center}
+    .tabs{display:grid;grid-template-columns:1fr;gap:7px}
+    .tab{width:100%;min-height:48px;border:0;border-radius:12px;background:#e1f1ea;color:var(--navy);padding:8px 4px;font-size:12px;font-weight:900;cursor:pointer}.tab.active{background:var(--navy);color:white}
+    #panelContent{grid-column:2;grid-row:1;min-width:0;min-height:0;overflow:auto}
+    .collection{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}.card{position:relative;min-height:112px;border:2px solid #d7edf3;border-radius:15px;background:#f8fdfe;text-align:center;padding:8px 5px 6px}.card.locked{filter:grayscale(1);opacity:.48}.mini{height:48px;display:grid;place-items:center;font-size:35px}.name{font-size:12px;font-weight:900}.scientific{display:block;margin-top:3px;font-size:9px;color:#718799;font-style:italic}.rare{display:block;margin-top:3px;font-size:10px;color:#718799}.chance-label{display:block;margin-top:3px;font-size:9px;color:#287b92;font-weight:800}.new{position:absolute;right:-4px;top:-7px;border-radius:999px;background:var(--pink);color:white;padding:3px 6px;font-size:10px;font-weight:900}
+    .guide-card{margin-top:4px;padding:14px;border:2px solid #d7edf3;border-radius:16px;background:#f8fdfe}.guide-title{margin:0 0 8px;font-size:17px}.guide-copy{margin:0;color:#657e87;font-size:12px;line-height:1.65}.milestone{margin-top:14px;padding:12px;border-radius:13px;background:#fff5d8;color:#725b29;font-size:12px;font-weight:900;line-height:1.6}.milestone-count{display:block;margin-top:4px;color:#9b6b22;font-size:22px}
+    .install-button{width:100%;margin-top:12px;border:0;border-radius:12px;background:var(--navy);color:white;padding:11px;font-size:13px;font-weight:900;cursor:pointer}.install-button[hidden]{display:none}.install-hint{margin:8px 0 0;color:#7a9296;font-size:10px;line-height:1.5}
+    .settings-copy{margin:0 0 14px;color:#657e87;font-size:12px;line-height:1.6}.reset-button{display:block;margin-left:auto;border:1px solid #e8caca;border-radius:9px;background:#fff8f8;color:#a74848;padding:6px 9px;font-size:11px;font-weight:800;cursor:pointer}.reset-button:hover{background:#ffeded}
+    .toast{position:fixed;z-index:20;left:50%;top:86px;transform:translate(-50%,-20px);border-radius:999px;background:var(--ink);color:white;padding:11px 18px;font-weight:900;opacity:0;pointer-events:none;transition:.25s}.toast.show{opacity:1;transform:translate(-50%,0)}
+    .progress{grid-column:2;grid-row:2;margin:0 2px 2px}.progress-line{height:9px;overflow:hidden;border-radius:999px;background:#ddeaf0}.progress-fill{height:100%;width:0;border-radius:inherit;background:var(--pink);transition:.35s}.progress-label{margin-top:5px;text-align:right;font-size:11px;font-weight:900}
+    @media(max-width:760px){.game{padding:10px}.stats{flex-direction:row}.layout{grid-template-columns:1fr}.scene{height:clamp(330px,58vh,470px);min-height:330px}.panel{display:block;height:auto;min-height:0;overflow:visible}.menu-label{display:none}.tabs{grid-template-columns:repeat(4,1fr)}.tab{min-height:42px;padding:8px 3px;font-size:11px}#panelContent{overflow:visible}.progress{margin:12px 2px 0}.collection{grid-template-columns:repeat(3,1fr)}}
+    @media(max-width:760px) and (orientation:landscape){.layout{grid-template-columns:minmax(0,1fr) 230px;gap:10px}.scene{height:calc(100vh - 100px);min-height:250px}.panel{max-height:calc(100vh - 100px);overflow:auto}.game{padding:8px 12px}header{margin-bottom:8px}h1{font-size:22px}.collection{grid-template-columns:repeat(2,1fr)}.bridge{width:34%}}
+    @media(orientation:landscape) and (max-height:600px){.game{padding:8px 14px}header{margin-bottom:8px}h1{font-size:24px}.layout{grid-template-columns:minmax(0,1fr) 240px;gap:10px}.scene{height:calc(100vh - 88px);min-height:260px}.panel{display:block;height:auto;max-height:calc(100vh - 88px);overflow:auto}.menu-label{display:none}.tabs{grid-template-columns:repeat(4,1fr)}.tab{min-height:40px;padding:7px 2px;font-size:10px}#panelContent{overflow:visible}.progress{margin:12px 2px 0}.collection{grid-template-columns:repeat(2,1fr)}}
+    @media(prefers-reduced-motion:reduce){.scene.winter-event:before,.gift-burst{animation:none}.gift-burst{opacity:1}}
+  </style>
+</head>
+<body>
+  <main class="game">
+    <header><h1>あざらしフレンズ</h1><div class="stats"><div class="pill">🐟 <span id="fish">0</span></div><div class="pill">図鑑 <span id="count">0</span>/19</div></div></header>
+    <div class="layout">
+      <section class="scene" id="scene">
+        <div class="sun"></div><div class="mountains"></div><div class="bank"></div><div class="water"></div>
+        <div class="season-label" id="seasonLabel" hidden>❄ 冬の川まつり</div>
+        <div class="bridge"><span class="bridge-arch"></span><span class="bridge-deck"></span><span class="bridge-rail"></span></div>
+        <div class="bridge bridge-right"><span class="bridge-arch"></span><span class="bridge-deck"></span><span class="bridge-rail"></span></div>
+        <div class="game-tip">左右の橋から流れるアザラシをタップ！</div>
+        <div class="seal-layer" id="sealLayer" aria-label="アザラシが泳ぐエリア"></div>
+      </section>
+      <aside class="panel">
+        <nav class="menu-rail" aria-label="ゲームメニュー"><span class="menu-label">MENU</span><div class="tabs"><button class="tab active" data-tab="play">🌊<br>あそぶ</button><button class="tab" data-tab="collection">📖<br>図鑑</button><button class="tab" data-tab="shop">🧺<br>ショップ</button><button class="tab" data-tab="settings">⚙️<br>設定</button></div></nav>
+        <div id="panelContent"></div>
+        <div class="progress"><div class="progress-line"><div class="progress-fill" id="progressFill"></div></div><div class="progress-label" id="progressLabel">収集率 0%</div></div>
+      </aside>
+    </div>
+  </main>
+  <div class="toast" id="toast"></div>
+  <script>
+    const seals=[
+      {id:"spotted",name:"ゴマフアザラシ",scientific:"Phoca largha",rarity:"ふつう",style:"spotted"},
+      {id:"harbor",name:"ゼニガタアザラシ",scientific:"Phoca vitulina",rarity:"ふつう",style:"harbor"},
+      {id:"ringed",name:"ワモンアザラシ",scientific:"Pusa hispida",rarity:"ふつう",style:"ringed"},
+      {id:"ribbon",name:"クラカケアザラシ",scientific:"Histriophoca fasciata",rarity:"ふつう",style:"ribbon"},
+      {id:"harp",name:"タテゴトアザラシ",scientific:"Pagophilus groenlandicus",rarity:"ふつう",style:"harp"},
+      {id:"gray",name:"ハイイロアザラシ",scientific:"Halichoerus grypus",rarity:"ふつう",style:"gray"},
+      {id:"bearded",name:"アゴヒゲアザラシ",scientific:"Erignathus barbatus",rarity:"ふつう",style:"bearded"},
+      {id:"hooded",name:"ズキンアザラシ",scientific:"Cystophora cristata",rarity:"ふつう",style:"hooded"},
+      {id:"baikal",name:"バイカルアザラシ",scientific:"Pusa sibirica",rarity:"ふつう",style:"baikal"},
+      {id:"crabeater",name:"カニクイアザラシ",scientific:"Lobodon carcinophaga",rarity:"ふつう",style:"crabeater"},
+      {id:"weddell",name:"ウェッデルアザラシ",scientific:"Leptonychotes weddellii",rarity:"レア",style:"weddell"},
+      {id:"leopard",name:"ヒョウアザラシ",scientific:"Hydrurga leptonyx",rarity:"レア",style:"leopard"},
+      {id:"caspian",name:"カスピカイアザラシ",scientific:"Pusa caspica",rarity:"レア",style:"caspian"},
+      {id:"northern-elephant",name:"キタゾウアザラシ",scientific:"Mirounga angustirostris",rarity:"レア",style:"northern-elephant"},
+      {id:"elephant",name:"ミナミゾウアザラシ",scientific:"Mirounga leonina",rarity:"激レア",style:"elephant"},
+      {id:"ross",name:"ロスアザラシ",scientific:"Ommatophoca rossii",rarity:"激レア",style:"ross"},
+      {id:"med-monk",name:"チチュウカイモンクアザラシ",scientific:"Monachus monachus",rarity:"激レア",style:"med-monk"},
+      {id:"monk",name:"ハワイモンクアザラシ",scientific:"Neomonachus schauinslandi",rarity:"激レア",style:"monk"},
+      {id:"santa-spotted",name:"サンタ帽ゴマフアザラシ",scientific:"Phoca largha",rarity:"激レア",style:"santa"}
+    ];
+    const saved=JSON.parse(localStorage.getItem("sealFriendsSave")||"{}");
+    const validIds=new Set(seals.map(s=>s.id));
+    const FISH_CAP=5;
+    const winterEvent=[11,0,1].includes(new Date().getMonth());
+    const state={fish:Math.min(FISH_CAP,Math.max(0,+saved.fish||0)),owned:(saved.owned||[]).filter(id=>validIds.has(id)),spawnCount:Math.max(0,Math.floor(+saved.spawnCount||0)),tab:"play",guaranteed:false};
+    const scene=document.getElementById("scene"),layer=document.getElementById("sealLayer"),panel=document.getElementById("panelContent"),toast=document.getElementById("toast");
+    scene.classList.toggle("winter-event",winterEvent);
+    document.getElementById("seasonLabel").hidden=!winterEvent;
+    const swimmers=[];
+    let lastFrame=0;
+    function save(){localStorage.setItem("sealFriendsSave",JSON.stringify(state))}
+    function untilRare(){return 50-(state.spawnCount%50)||50}
+    function stats(){document.getElementById("fish").textContent=state.fish+"/5";document.getElementById("count").textContent=state.owned.length;const p=Math.round(state.owned.length/seals.length*100);document.getElementById("progressFill").style.width=p+"%";document.getElementById("progressLabel").textContent="収集率 "+p+"%";const milestone=document.getElementById("milestone-count");if(milestone)milestone.textContent=untilRare()}
+    function toastText(t){toast.textContent=t;toast.classList.add("show");clearTimeout(toastText.timer);toastText.timer=setTimeout(()=>toast.classList.remove("show"),1800)}
+    function choose(periodicUltraRare=false){if(periodicUltraRare){state.guaranteed=false;const pool=seals.filter(s=>s.rarity==="激レア");return pool[Math.floor(Math.random()*pool.length)]}if(state.guaranteed){state.guaranteed=false;const pool=seals.filter(s=>s.rarity!=="ふつう");return pool[Math.floor(Math.random()*pool.length)]}const rarity=Math.random()*100<85?"ふつう":"レア",pool=seals.filter(s=>s.rarity===rarity);return pool[Math.floor(Math.random()*pool.length)]}
+    function render(){
+      if(state.tab==="play"){
+        panel.innerHTML=`<section class="guide-card"><h2 class="guide-title">川あそび</h2><p class="guide-copy">左右の橋から流れてくるアザラシをタップして仲間にしよう。捕まえると魚が1匹もらえるよ。</p><div class="milestone">🌟 50匹ごとに激レアが必ず登場！<span class="milestone-count"><span id="milestone-count">${untilRare()}</span>匹の出現で確定</span></div>${winterEvent?'<p class="winter-note">❄ 冬の間は雪が降るよ。サンタ帽の子を捕まえるとプレゼント演出！</p>':""}<button class="install-button" id="installApp" hidden>📲 ホーム画面に追加</button><p class="install-hint">Chromeのメニューからも「アプリをインストール」できます。</p></section>`;
+        return;
+      }
+      if(state.tab==="shop"){
+        panel.innerHTML=`<div style="margin-top:12px"><div class="card" style="min-height:150px"><div class="mini">✨</div><div class="name">レアとの出会いのお守り</div><span class="rare">次に出現するアザラシがレア以上になるよ</span><button class="shop-buy" id="ticket" ${state.fish<FISH_CAP?"disabled":""}>${state.fish<FISH_CAP?`あと${FISH_CAP-state.fish}匹で買える`:"5🐟で買う"}</button></div></div>`;
+        document.getElementById("ticket").onclick=()=>{if(state.fish<FISH_CAP)return toastText("お魚が足りないよ");state.fish-=FISH_CAP;state.guaranteed=true;save();stats();render();toastText("次のアザラシはレア以上！")};
+        return;
+      }
+      if(state.tab==="settings"){
+        panel.innerHTML='<section class="guide-card"><h2 class="guide-title">設定</h2><p class="settings-copy">図鑑・魚・出現周期を最初からやり直します。</p><button class="reset-button" id="resetProgress">データをリセット</button></section>';
+        document.getElementById("resetProgress").onclick=()=>{if(!window.confirm("集めたアザラシと魚をすべてリセットします。よろしいですか？"))return;localStorage.removeItem("sealFriendsSave");location.reload()};
+        return;
+      }
+      panel.innerHTML='<div class="collection"></div>';const box=panel.querySelector(".collection");
+      seals.forEach(s=>{const owned=state.owned.includes(s.id),card=document.createElement("div");card.className="card"+(owned?"":" locked");card.innerHTML=`<div class="mini">${owned?"🦭":"❔"}</div><div class="name">${owned?s.name:"？？？"}</div><span class="scientific">${owned?s.scientific:"分類未発見"}</span><span class="rare">${s.rarity}</span>`;box.appendChild(card)});
+    }
+    function makeSeal(){
+      if(swimmers.length>=2)return;
+      const periodicUltraRare=(state.spawnCount+1)%50===0;
+      state.spawnCount++;
+      const info=choose(periodicUltraRare),rect=scene.getBoundingClientRect(),width=68,height=52;
+      save();stats();
+      if(periodicUltraRare)toastText("50匹目！激レアが現れた！");
+      const direction=Math.random()<.5?1:-1;
+      const x=direction>0?-width/2:rect.width+width/2,y=rect.height*.72+(Math.random()-.5)*Math.min(28,rect.height*.06);
+      const target=document.createElement("button");
+      target.type="button";target.className="seal "+info.style;target.setAttribute("aria-label",info.name+"を捕獲");
+      target.innerHTML=`<span class="seal-art"><span class="body"></span><span class="head">${info.style==="santa"?'<span class="santa-hat"><span class="hat-brim"></span><span class="hat-pom"></span></span>':""}<span class="eye l"></span><span class="eye r"></span><span class="nose"></span><span class="whiskers"></span></span><span class="flipper l"></span><span class="flipper r"></span>${info.rarity==="ふつう"?"":'<span class="rare-mark">✦</span>'}</span>`;
+      const maxY=rect.height-height/2;
+      const swimmer={info,target,x,y,vx:(34+Math.random()*12)*direction,direction,baseY:y,width,height,maxY,phase:Math.random()*Math.PI*2};
+      target.style.left=swimmer.x+"px";target.style.top=swimmer.y+"px";
+      target.onclick=()=>capture(swimmer);
+      layer.appendChild(target);swimmers.push(swimmer);
+    }
+    function capture(swimmer){
+      const index=swimmers.indexOf(swimmer);if(index<0)return;
+      swimmers.splice(index,1);
+      const isNew=!state.owned.includes(swimmer.info.id);
+      if(isNew)state.owned.push(swimmer.info.id);
+      const fishFull=state.fish>=FISH_CAP;if(!fishFull)state.fish++;
+      const pop=document.createElement("span");pop.className="capture-pop";pop.textContent=fishFull?"魚は満タン！":"+1🐟";
+      pop.style.left=swimmer.x+"px";pop.style.top=swimmer.y+"px";scene.appendChild(pop);setTimeout(()=>pop.remove(),750);
+      const winterGift=winterEvent&&swimmer.info.id==="santa-spotted";
+      if(winterGift){const gift=document.createElement("span");gift.className="gift-burst";gift.textContent="🎁";gift.setAttribute("aria-hidden","true");gift.style.left=swimmer.x+"px";gift.style.top=swimmer.y+"px";scene.appendChild(gift);setTimeout(()=>gift.remove(),1200)}
+      swimmer.target.remove();
+      toastText((winterGift?"🎁 冬のプレゼント！ ":"")+(isNew?"新しい仲間！ ":"")+swimmer.info.name+" を捕獲！"+(fishFull?"（魚は5匹まで）":""));
+      save();stats();render();
+    }
+    function animate(now){
+      const dt=Math.min((now-lastFrame)/1000,.05)||0;lastFrame=now;
+      const rect=scene.getBoundingClientRect();
+      for(const s of swimmers){
+        s.maxY=rect.height-s.height/2;
+        s.x+=s.vx*dt;s.phase+=dt*1.1;
+        s.y=s.baseY+Math.sin(s.phase)*5;
+        if((s.direction>0&&s.x>rect.width+s.width/2)||(s.direction<0&&s.x<-s.width/2)){const index=swimmers.indexOf(s);if(index>=0)swimmers.splice(index,1);s.target.remove();continue}
+        s.target.style.left=s.x+"px";s.target.style.top=Math.min(s.y,s.maxY)+"px";s.target.style.transform=s.direction<0?"translate(-50%,-50%) scaleX(-1)":"translate(-50%,-50%)";
+      }
+      requestAnimationFrame(animate);
+    }
+    function scheduleNextSeal(){setTimeout(()=>{if(swimmers.length<2)makeSeal();scheduleNextSeal()},2200+Math.random()*2000)}
+    document.querySelectorAll(".tab").forEach(tab=>tab.onclick=()=>{document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));tab.classList.add("active");state.tab=tab.dataset.tab;render()});
+    stats();render();makeSeal();scheduleNextSeal();requestAnimationFrame(animate);
+    let installPrompt=null;
+    window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();installPrompt=event;const button=document.getElementById("installApp");if(button)button.hidden=false});
+    document.addEventListener("click",async event=>{if(event.target.id!=="installApp"||!installPrompt)return;const prompt=installPrompt;installPrompt=null;await prompt.prompt();const choice=await prompt.userChoice;event.target.hidden=true;if(choice.outcome==="accepted")toastText("ホーム画面に追加しました")});
+    window.addEventListener("appinstalled",()=>{const button=document.getElementById("installApp");if(button)button.hidden=true;toastText("ホーム画面に追加しました")});
+    if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(error=>console.error("Service worker registration failed:",error)));
+  </script>
+</body>
+</html>
