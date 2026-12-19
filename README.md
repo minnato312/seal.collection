@@ -1,2 +1,1 @@
-あざらしコレクション
 seal collection
